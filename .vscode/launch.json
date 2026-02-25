@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Flask UI",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/flask_ui.py",
+      "console": "integratedTerminal",
+      "env": {
+        "PORT": "5000",
+        "DATABASE_PATH": "${workspaceFolder}/daily_task_records.db"
+      }
+    },
+    {
+      "name": "Run CLI sample",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/daily_task_record.py",
+      "args": [
+        "--text",
+        "fixed login bug; met design team; deployed release"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run tests",
+      "type": "python",
+      "request": "launch",
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

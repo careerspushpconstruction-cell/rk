@@ -1,92 +1,159 @@
 # Daily Task Record Automation (Voice or Text)
 
-This project automates daily task records from either:
+This project helps you create a daily task report from:
 - **Text input** (quick notes)
-- **Voice transcript input** (from an audio file)
+- **Voice input** (`.wav` file, optional)
 
-It converts free-form notes into a consistent daily report format.
+It includes:
+- A **CLI app** (`daily_task_record.py`)
+- A **Flask web UI** (`flask_ui.py`)
+- **SQLite database storage** for web-generated records
 
-## CLI quick start
+---
+
+## Beginner setup in VS Code (step-by-step)
+
+> These steps are written for beginners. Follow in order.
+
+### 1) Install prerequisites
+
+- **Python 3.10+**
+- **VS Code**
+- VS Code extension: **Python** (by Microsoft)
+
+### 2) Open project in VS Code
+
+1. Open VS Code.
+2. Click **File → Open Folder...**
+3. Select this project folder.
+
+### 3) Open terminal in VS Code
+
+- Click **Terminal → New Terminal**.
+- All commands below run in this terminal.
+
+### 4) Create a virtual environment
+
+#### macOS / Linux
 
 ```bash
-python3 daily_task_record.py --text "fixed login bug; met design team; deployed release"
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-## Flask UI with database storage
+#### Windows (PowerShell)
 
-The Flask app now stores each generated report in a **SQLite database**.
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-### Run locally
+### 5) Install dependencies
 
 ```bash
 pip install -r requirements.txt
-python3 flask_ui.py
 ```
 
-Open `http://127.0.0.1:5000`.
-
-### Configure database location
-
-By default, records are stored in `daily_task_records.db` in the app working directory.
-Set a custom path with `DATABASE_PATH`.
+### 6) Run tests
 
 ```bash
-export DATABASE_PATH=/var/lib/daily-task-records/records.db
-python3 flask_ui.py
+python -m unittest discover -s tests -v
 ```
 
-## Production setup
+If Flask is not installed, Flask tests will be skipped.
 
-Use Gunicorn behind a reverse proxy (Nginx, Caddy, etc.).
+---
+
+## Run the app in VS Code
+
+### Option A: Run CLI (quick text)
 
 ```bash
-pip install -r requirements.txt
+python daily_task_record.py --text "fixed login bug; met design team; deployed release"
+```
+
+### Option B: Run Web UI (recommended for beginners)
+
+```bash
+python flask_ui.py
+```
+
+Then open:
+
+- `http://127.0.0.1:5000`
+
+In the page:
+1. Type tasks (or upload `.wav`)
+2. Click **Generate report**
+3. See output + saved records
+
+---
+
+## Where data is stored
+
+- Web UI saves records in SQLite file:
+  - default: `daily_task_records.db` (project folder)
+- Change DB path with env var `DATABASE_PATH`
+
+### Example (macOS/Linux)
+
+```bash
+export DATABASE_PATH=/absolute/path/records.db
+python flask_ui.py
+```
+
+### Example (Windows PowerShell)
+
+```powershell
+$env:DATABASE_PATH="C:\path\to\records.db"
+python flask_ui.py
+```
+
+---
+
+## VS Code one-click run (already included)
+
+This repo includes:
+- `.vscode/launch.json` (debug/run buttons)
+- `.vscode/tasks.json` (terminal tasks)
+
+In VS Code:
+1. Open **Run and Debug** panel
+2. Choose:
+   - **Run Flask UI**
+   - **Run CLI sample**
+   - **Run tests**
+3. Click ▶
+
+---
+
+## Production setup (simple)
+
+Use Gunicorn:
+
+```bash
 export DATABASE_PATH=/var/lib/daily-task-records/records.db
 export PORT=5000
-
 gunicorn --workers 2 --bind 0.0.0.0:${PORT} wsgi:app
 ```
 
-### Recommended production notes
-- Keep `DATABASE_PATH` on persistent storage.
-- Run behind HTTPS via reverse proxy.
-- Back up the SQLite database file regularly.
-- Consider moving to PostgreSQL if you expect high concurrent write volume.
+Recommended in production:
+- Put database on persistent disk
+- Run behind reverse proxy (Nginx/Caddy) with HTTPS
+- Backup SQLite DB regularly
 
-## Voice input
+---
 
-You can pass a WAV file to the CLI or UI. The app uses `speech_recognition` for transcription.
+## Optional voice transcription
 
-```bash
-python3 daily_task_record.py --voice-file sample.wav
-```
-
-## Save CLI output to file
+Install voice package (already in requirements):
 
 ```bash
-python3 daily_task_record.py --text "wrote docs; code review" --output today.md
+pip install SpeechRecognition
 ```
 
-## How to test
-
-### 1) Run unit tests
+CLI example:
 
 ```bash
-python3 -m unittest discover -s tests -v
+python daily_task_record.py --voice-file sample.wav
 ```
-
-### 2) Manual CLI smoke test
-
-```bash
-python3 daily_task_record.py --text "fixed login bug; met design team; deployed release"
-```
-
-### 3) Manual Flask UI test
-
-```bash
-python3 flask_ui.py
-```
-
-Open `http://127.0.0.1:5000`, enter task text, click **Generate report**, and verify:
-- markdown is generated
-- record appears in **Recent saved records**
