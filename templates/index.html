@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Task Record</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+      h1 { margin-bottom: .5rem; }
+      .muted { color: #666; margin-top: 0; }
+      textarea { width: 100%; min-height: 120px; margin-bottom: 1rem; }
+      .row { margin-bottom: 1rem; }
+      .error { color: #b00020; background: #fdecea; padding: .75rem; border-radius: 6px; }
+      pre { background: #f6f8fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+      button { padding: .6rem 1rem; cursor: pointer; }
+      table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+      th, td { border: 1px solid #ddd; padding: .5rem; text-align: left; vertical-align: top; }
+      th { background: #fafafa; }
+    </style>
+  </head>
+  <body>
+    <h1>Daily Task Record</h1>
+    <p class="muted">Generate a markdown daily report from typed tasks or a WAV voice upload.</p>
+
+    <form method="post" action="/generate" enctype="multipart/form-data">
+      <div class="row">
+        <label for="text"><strong>Task text</strong> (semicolon, comma, or newline separated)</label><br />
+        <textarea id="text" name="text" placeholder="fixed bug; updated docs; code review">{{ raw_text }}</textarea>
+      </div>
+
+      <div class="row">
+        <label for="voice_file"><strong>Or upload voice file</strong> (.wav)</label><br />
+        <input id="voice_file" type="file" name="voice_file" accept="audio/wav,.wav" />
+      </div>
+
+      <button type="submit">Generate report</button>
+    </form>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if report %}
+    <h2>Generated markdown</h2>
+    <pre>{{ report }}</pre>
+    {% endif %}
+
+    <h2>Recent saved records</h2>
+    {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Created (UTC)</th>
+          <th>Source</th>
+          <th>Raw text</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in records %}
+        <tr>
+          <td>{{ row['id'] }}</td>
+          <td>{{ row['created_at'] }}</td>
+          <td>{{ row['input_source'] }}</td>
+          <td>{{ row['raw_text'] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No records saved yet.</p>
+    {% endif %}
+  </body>
+</html>
