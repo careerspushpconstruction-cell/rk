@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Daily Task Record</title>
     <style>
-      body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
       h1 { margin-bottom: .5rem; }
       .muted { color: #666; margin-top: 0; }
       textarea { width: 100%; min-height: 120px; margin-bottom: 1rem; }
@@ -13,6 +13,9 @@
       .error { color: #b00020; background: #fdecea; padding: .75rem; border-radius: 6px; }
       pre { background: #f6f8fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
       button { padding: .6rem 1rem; cursor: pointer; }
+      table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+      th, td { border: 1px solid #ddd; padding: .5rem; text-align: left; vertical-align: top; }
+      th { background: #fafafa; }
     </style>
   </head>
   <body>
@@ -40,6 +43,32 @@
     {% if report %}
     <h2>Generated markdown</h2>
     <pre>{{ report }}</pre>
+    {% endif %}
+
+    <h2>Recent saved records</h2>
+    {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Created (UTC)</th>
+          <th>Source</th>
+          <th>Raw text</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in records %}
+        <tr>
+          <td>{{ row['id'] }}</td>
+          <td>{{ row['created_at'] }}</td>
+          <td>{{ row['input_source'] }}</td>
+          <td>{{ row['raw_text'] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No records saved yet.</p>
     {% endif %}
   </body>
 </html>

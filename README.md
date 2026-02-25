@@ -12,38 +12,54 @@ It converts free-form notes into a consistent daily report format.
 python3 daily_task_record.py --text "fixed login bug; met design team; deployed release"
 ```
 
-Example output:
+## Flask UI with database storage
 
-```markdown
-# Daily Task Record - 2026-02-25
+The Flask app now stores each generated report in a **SQLite database**.
 
-## Completed
-- Fixed login bug
-- Met design team
-- Deployed release
-```
-
-## Flask UI (new)
-
-Run a simple web UI to submit text or upload a WAV file and get a generated markdown report.
+### Run locally
 
 ```bash
-pip install Flask
+pip install -r requirements.txt
 python3 flask_ui.py
 ```
 
-Then open: `http://127.0.0.1:5000`
+Open `http://127.0.0.1:5000`.
+
+### Configure database location
+
+By default, records are stored in `daily_task_records.db` in the app working directory.
+Set a custom path with `DATABASE_PATH`.
+
+```bash
+export DATABASE_PATH=/var/lib/daily-task-records/records.db
+python3 flask_ui.py
+```
+
+## Production setup
+
+Use Gunicorn behind a reverse proxy (Nginx, Caddy, etc.).
+
+```bash
+pip install -r requirements.txt
+export DATABASE_PATH=/var/lib/daily-task-records/records.db
+export PORT=5000
+
+gunicorn --workers 2 --bind 0.0.0.0:${PORT} wsgi:app
+```
+
+### Recommended production notes
+- Keep `DATABASE_PATH` on persistent storage.
+- Run behind HTTPS via reverse proxy.
+- Back up the SQLite database file regularly.
+- Consider moving to PostgreSQL if you expect high concurrent write volume.
 
 ## Voice input
 
 You can pass a WAV file to the CLI or UI. The app uses `speech_recognition` for transcription.
 
 ```bash
-pip install SpeechRecognition
 python3 daily_task_record.py --voice-file sample.wav
 ```
-
-If `speech_recognition` is not installed, the app shows a helpful message.
 
 ## Save CLI output to file
 
@@ -71,4 +87,6 @@ python3 daily_task_record.py --text "fixed login bug; met design team; deployed 
 python3 flask_ui.py
 ```
 
-Open `http://127.0.0.1:5000`, enter task text, click **Generate report**, and verify markdown output appears.
+Open `http://127.0.0.1:5000`, enter task text, click **Generate report**, and verify:
+- markdown is generated
+- record appears in **Recent saved records**
